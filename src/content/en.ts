@@ -230,4 +230,8 @@ export const en: SiteContent = {
     text: 'I am open to internships and junior roles in data, and happy to talk about infrastructure and automation projects. Email is the quickest way to reach me.',
     emailButton: 'Send an email',
   },
+
+  banner: {
+    study: 'Computer Science · UVA',
+  },
 };

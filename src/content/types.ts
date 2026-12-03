@@ -135,4 +135,10 @@ export interface SiteContent {
     text: string;
     emailButton: string;
   };
+
+  /** Cover image for the GitHub profile README (/banner/<locale>.png). */
+  banner: {
+    /** Dimmer part of the monospaced line, after the job title and company. */
+    study: string;
+  };
 }

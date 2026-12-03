@@ -230,4 +230,8 @@ export const pt: SiteContent = {
     text: 'Estou aberto a estágio ou posição júnior em dados, e a conversar sobre projetos de infraestrutura e automação. O e-mail é o jeito mais rápido de falar comigo.',
     emailButton: 'Enviar e-mail',
   },
+
+  banner: {
+    study: 'Ciência da Computação · UVA',
+  },
 };

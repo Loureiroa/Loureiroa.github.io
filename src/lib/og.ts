@@ -10,7 +10,7 @@ import { colors } from './tokens';
 
 const root = process.cwd();
 
-async function loadFont(pkg: string, weight: number): Promise<opentype.Font> {
+export async function loadFont(pkg: string, weight: number): Promise<opentype.Font> {
   const file = join(root, 'node_modules', '@fontsource', pkg, 'files', `${pkg}-latin-${weight}-normal.woff`);
   const buffer = await readFile(file);
   return opentype.parse(buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength));

@@ -78,6 +78,7 @@ Portfólio de página única para recrutadores, empresas e clientes, no Brasil e
 - Animação de entrada: atributo `data-reveal` + script em `BaseLayout.astro`. Só age com JS ativo e sem `prefers-reduced-motion`; o Sobre (hero) não anima, para não atrasar o LCP.
 - Fontes: IBM Plex Sans (400/600) e IBM Plex Mono (400/500), subset latin, via API de fontes do Astro (`astro.config.mjs`).
 - Ícones: `astro-icon` com Simple Icons (tecnologias) e Tabler (interface e redes).
+- `src/pages/banner/[locale].png.ts` + `src/lib/banner.ts`: capa do README do perfil do GitHub (`/banner/pt.png` e `/banner/en.png`, 1760 × 480, exibida pela metade). Gerada no build a partir do nome, do `jobTitle`, da empresa e de `banner.study`; o README do perfil (repositório `Loureiroa/Loureiroa`) aponta para essas URLs.
 - `src/components/AnalyticsBlock.astro`: bloco "Análise de dados" (Maven Showcase) dentro de Projetos.
 - Deploy: `.github/workflows/deploy.yml` (push em `main` → `npm ci`, `check`, `build`, GitHub Pages). `SITE_URL` e `BASE_PATH` vêm do `actions/configure-pages`, então domínio próprio e repositório com outro nome funcionam sem mudar código. Valores vazios contam como não definidos (`astro.config.mjs`). Node em `.nvmrc` (26); mínimo 22.23.
 - `README.md`: apresentação pública do repositório (EN, com resumo em PT). `docs/MANUTENCAO.md` (em português): como rodar, editar textos, trocar currículos e logo, publicar, domínio próprio e Vercel.
