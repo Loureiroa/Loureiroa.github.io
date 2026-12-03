@@ -80,7 +80,7 @@ Portfólio de página única para recrutadores, empresas e clientes, no Brasil e
 - Ícones: `astro-icon` com Simple Icons (tecnologias) e Tabler (interface e redes).
 - `src/components/AnalyticsBlock.astro`: bloco "Análise de dados" (Maven Showcase) dentro de Projetos.
 - Deploy: `.github/workflows/deploy.yml` (push em `main` → `npm ci`, `check`, `build`, GitHub Pages). `SITE_URL` e `BASE_PATH` vêm do `actions/configure-pages`, então domínio próprio e repositório com outro nome funcionam sem mudar código. Valores vazios contam como não definidos (`astro.config.mjs`). Node em `.nvmrc` (26); mínimo 22.23.
-- `README.md` (em português): como rodar, editar textos, trocar currículos e logo, publicar, domínio próprio e Vercel.
+- `README.md`: apresentação pública do repositório (EN, com resumo em PT). `docs/MANUTENCAO.md` (em português): como rodar, editar textos, trocar currículos e logo, publicar, domínio próprio e Vercel.
 
 ## Comandos
 
