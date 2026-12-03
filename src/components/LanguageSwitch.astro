@@ -1,0 +1,49 @@
+---
+import type { Locale } from '../content/types';
+import { getContent, localeHref, locales, otherLocale, sectionIds } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getContent(locale);
+// Anchor ids of the other language, so the script can keep the visitor's section.
+const otherIds = JSON.stringify(sectionIds(otherLocale(locale)));
+---
+
+<nav aria-label={t.ui.languageNav} class="font-mono text-xs">
+  <ul class="flex items-center">
+    {
+      locales.map((l, i) => {
+        const lang = getContent(l).htmlLang;
+        const { short, name } = t.ui.languages[l];
+        const current = l === locale;
+        return (
+          <li class="flex items-center">
+            {i > 0 && (
+              <span aria-hidden="true" class="text-cream/30">
+                |
+              </span>
+            )}
+            <a
+              href={localeHref(l)}
+              hreflang={lang}
+              lang={lang}
+              aria-current={current ? 'page' : undefined}
+              data-lang-switch={current ? undefined : ''}
+              data-section-ids={current ? undefined : otherIds}
+              class:list={[
+                'inline-flex min-h-10 items-center rounded px-2 tracking-wide transition-colors',
+                current ? 'text-accent' : 'text-cream/60 hover:text-cream',
+              ]}
+            >
+              {short}
+              <span class="sr-only"> – {name}</span>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</nav>

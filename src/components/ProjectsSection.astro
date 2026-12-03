@@ -1,0 +1,35 @@
+---
+import type { Locale } from '../content/types';
+import { getContent } from '../lib/i18n';
+import AnalyticsBlock from './AnalyticsBlock.astro';
+import ProjectCard from './ProjectCard.astro';
+import Section from './Section.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { items } = getContent(locale).projects;
+---
+
+<Section locale={locale} sectionKey="projects">
+  <div class="mt-12 grid gap-5 md:grid-cols-2">
+    {
+      items.map((project, index) => {
+        const featured = index === 0;
+        return (
+          <div
+            data-reveal
+            class:list={[featured && 'md:col-span-2']}
+            style={`--reveal-delay: ${featured ? 0 : ((index - 1) % 2) * 90}ms`}
+          >
+            <ProjectCard locale={locale} project={project} id={`project-${index + 1}`} featured={featured} />
+          </div>
+        );
+      })
+    }
+  </div>
+
+  <AnalyticsBlock locale={locale} />
+</Section>

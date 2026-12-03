@@ -1,0 +1,189 @@
+---
+import { Icon } from 'astro-icon/components';
+import { person } from '../content/shared';
+import type { Locale } from '../content/types';
+import { getContent, sectionKeys } from '../lib/i18n';
+import LanguageSwitch from './LanguageSwitch.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getContent(locale);
+const navItems = sectionKeys.map((key) => ({ key, href: `#${t.sections[key].id}`, label: t.sections[key].nav }));
+---
+
+<a
+  href="#main"
+  class="sr-only z-[60] rounded-md bg-accent font-semibold text-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:px-4 focus:py-2"
+>
+  {t.ui.skipLink}
+</a>
+
+<header
+  data-header
+  class="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-[background-color,border-color] duration-300 data-[scrolled]:border-cream/10 data-[scrolled]:bg-ink/85 data-[scrolled]:backdrop-blur-md"
+>
+  <div class="container-bar flex h-16 items-center justify-between gap-4">
+    <a
+      href="#top"
+      aria-label={`${person.name} · ${t.ui.homeLink}`}
+      class="inline-flex min-h-10 items-center rounded font-semibold tracking-tight transition-colors hover:text-accent"
+    >
+      {person.name}
+    </a>
+
+    <nav aria-label={t.ui.mainNav} class="hidden md:block">
+      <ul class="flex items-center gap-1">
+        {
+          navItems.map(({ key, href, label }) => (
+            <li>
+              <a
+                href={href}
+                data-nav-link={key}
+                class="relative inline-flex min-h-10 items-center rounded-md px-3 text-sm text-cream/70 transition-colors after:absolute after:bottom-1 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:bg-accent after:opacity-0 after:transition-opacity hover:text-cream aria-[current=true]:text-accent aria-[current=true]:after:opacity-100"
+              >
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-1">
+      <LanguageSwitch locale={locale} />
+      <button
+        type="button"
+        data-menu-button
+        data-label-open={t.ui.menuOpen}
+        data-label-close={t.ui.menuClose}
+        aria-label={t.ui.menuOpen}
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        class="group -mr-2 inline-flex size-10 items-center justify-center rounded-md text-cream transition-colors hover:bg-cream/10 md:hidden"
+      >
+        <Icon name="tabler:menu-2" class="size-6 group-aria-expanded:hidden" aria-hidden="true" />
+        <Icon name="tabler:x" class="hidden size-6 group-aria-expanded:block" aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" hidden class="h-[calc(100dvh-4rem)] overflow-y-auto border-t border-cream/10 bg-ink md:hidden">
+    <nav aria-label={t.ui.mainNav}>
+      <ul class="container-bar flex flex-col py-3">
+        {
+          navItems.map(({ key, href, label }) => (
+            <li>
+              <a
+                href={href}
+                data-nav-link={key}
+                class="flex min-h-12 items-center gap-3 rounded-md text-lg text-cream/80 transition-colors hover:text-cream aria-[current=true]:text-accent"
+              >
+                <span aria-hidden="true" class="font-mono text-xs text-cream/40">
+                  --
+                </span>
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<noscript>
+  <style>
+    [data-menu-button] {
+      display: none !important;
+    }
+  </style>
+</noscript>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const menuButton = document.querySelector<HTMLButtonElement>('[data-menu-button]');
+  const menu = document.getElementById('mobile-menu');
+  const navLinks = document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]');
+  const langLink = document.querySelector<HTMLAnchorElement>('[data-lang-switch]');
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-section]'));
+
+  const langBase = langLink?.getAttribute('href') ?? '';
+  const otherIds: Record<string, string> = JSON.parse(langLink?.dataset.sectionIds ?? '{}');
+
+  let menuOpen = false;
+
+  function setMenu(open: boolean, { restoreFocus = false } = {}) {
+    if (!menu || !menuButton) return;
+    menuOpen = open;
+    menu.hidden = !open;
+    menuButton.setAttribute('aria-expanded', String(open));
+    menuButton.setAttribute('aria-label', (open ? menuButton.dataset.labelClose : menuButton.dataset.labelOpen) ?? '');
+    // The open menu covers the page, so the page behind it should not scroll.
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    updateHeader();
+    if (!open && restoreFocus) menuButton.focus();
+  }
+
+  function updateHeader() {
+    header?.toggleAttribute('data-scrolled', window.scrollY > 8 || menuOpen);
+  }
+
+  // The section the visitor is reading: the last one whose top passed 40% of the viewport.
+  function currentSection(): string | null {
+    if (window.scrollY < 8) return null;
+    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    if (atBottom) return sections.at(-1)?.dataset.section ?? null;
+    let key: string | null = null;
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top <= window.innerHeight * 0.4) key = section.dataset.section ?? null;
+    }
+    return key;
+  }
+
+  let lastKey: string | null | undefined;
+
+  function updateActiveSection() {
+    const key = currentSection();
+    if (key === lastKey) return;
+    lastKey = key;
+    navLinks.forEach((link) => {
+      if (link.dataset.navLink === key) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+    // The language link points to the same section in the other language.
+    if (langLink) langLink.href = key && otherIds[key] ? `${langBase}#${otherIds[key]}` : langBase;
+  }
+
+  let ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      updateHeader();
+      updateActiveSection();
+      ticking = false;
+    });
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  onScroll();
+
+  menuButton?.addEventListener('click', () => setMenu(!menuOpen));
+  menu?.addEventListener('click', (event) => {
+    if ((event.target as HTMLElement).closest('a')) setMenu(false);
+  });
+  header?.addEventListener('focusout', (event) => {
+    const next = event.relatedTarget as Node | null;
+    if (menuOpen && next && !header.contains(next)) setMenu(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menuOpen) setMenu(false, { restoreFocus: true });
+  });
+  window.matchMedia('(min-width: 48rem)').addEventListener('change', (event) => {
+    if (event.matches) setMenu(false);
+  });
+</script>

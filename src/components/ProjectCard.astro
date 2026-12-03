@@ -1,0 +1,99 @@
+---
+import { Image } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+import type { Locale, Project } from '../content/types';
+import { getContent } from '../lib/i18n';
+import { filled, isPlaceholder } from '../lib/placeholder';
+
+interface Props {
+  locale: Locale;
+  project: Project;
+  id: string;
+  featured?: boolean;
+}
+
+const { locale, project, id, featured = false } = Astro.props;
+const t = getContent(locale);
+const { title, label, inProgress, description, tags, image } = project;
+
+const links = [
+  { href: filled(project.links.github), label: t.ui.codeLink, icon: 'tabler:brand-github' },
+  { href: filled(project.links.demo), label: t.ui.demoLink, icon: 'tabler:world' },
+].filter((link): link is typeof link & { href: string } => Boolean(link.href));
+---
+
+<article
+  aria-labelledby={id}
+  class="flex h-full flex-col overflow-hidden rounded-xl border border-cream/10 bg-ink-raised transition duration-300 hover:-translate-y-0.5 hover:border-accent/40"
+>
+  {
+    image && (
+      <Image
+        src={image.src}
+        alt={image.alt}
+        widths={[400, 800, 1200]}
+        sizes={featured ? '(min-width: 72rem) 1088px, 100vw' : '(min-width: 72rem) 540px, (min-width: 48rem) 50vw, 100vw'}
+        class="aspect-video w-full border-b border-cream/10 object-cover"
+      />
+    )
+  }
+  <div class="flex flex-1 flex-col p-6 sm:p-7">
+    <p class="flex items-start gap-2 font-mono text-xs leading-5 text-cream/65">
+      <span
+        aria-hidden="true"
+        class:list={['mt-1.5 size-2 shrink-0 rounded-full', inProgress ? 'bg-accent' : 'bg-cream/25']}
+      ></span>
+      {label}
+    </p>
+    <h3 id={id} class="mt-3 text-xl font-semibold tracking-tight">{title}</h3>
+    <p class:list={['mt-3 text-[0.9375rem] leading-relaxed text-cream/75', featured && 'max-w-3xl']}>
+      {description}
+    </p>
+
+    <div class="mt-auto pt-6">
+      <ul aria-label={t.ui.techList} class="flex flex-wrap gap-2">
+        {
+          tags.map((tag) => (
+            <li class="rounded border border-cream/15 px-2 py-0.5 font-mono text-xs text-cream/75">{tag}</li>
+          ))
+        }
+      </ul>
+
+      {
+        project.privateRepo && (
+          <p class="mt-5 inline-flex items-center gap-1.5 font-mono text-xs text-cream/65">
+            <Icon name="tabler:lock" class="size-4" aria-hidden="true" />
+            {t.ui.privateRepo}
+          </p>
+        )
+      }
+
+      {
+        links.length > 0 && (
+          <div class="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+            {links.map(({ href, label: linkLabel, icon }) =>
+              isPlaceholder(href) ? (
+                <span class="placeholder inline-flex items-center gap-1.5 text-accent">
+                  <Icon name={icon} class="size-4" aria-hidden="true" />
+                  {href}
+                </span>
+              ) : (
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex min-h-6 items-center gap-1.5 rounded text-sm font-medium text-accent underline-offset-4 hover:underline"
+                >
+                  <Icon name={icon} class="size-4" aria-hidden="true" />
+                  {linkLabel}
+                  <span class="sr-only">{` – ${title} (${t.ui.externalLink})`}</span>
+                  <Icon name="tabler:arrow-up-right" class="size-4" aria-hidden="true" />
+                </a>
+              ),
+            )}
+          </div>
+        )
+      }
+    </div>
+  </div>
+</article>

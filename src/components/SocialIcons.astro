@@ -1,0 +1,39 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { Locale } from '../content/types';
+import { getContent } from '../lib/i18n';
+import { profileLinks } from '../lib/links';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getContent(locale);
+const links = profileLinks();
+---
+
+<ul aria-label={t.ui.socialNav} class="-ml-2.5 flex flex-wrap items-center gap-1">
+  {
+    links.map(({ name, icon, href, placeholder }) => (
+      <li>
+        {placeholder ? (
+          <span class="placeholder ml-2.5 inline-flex items-center gap-2 px-1 text-cream/70">
+            <Icon name={icon} class="size-5" aria-hidden="true" />
+            {href}
+          </span>
+        ) : (
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${name} (${t.ui.externalLink})`}
+            class="inline-flex size-10 items-center justify-center rounded-md text-cream/70 transition-colors hover:bg-cream/5 hover:text-accent"
+          >
+            <Icon name={icon} class="size-5" aria-hidden="true" />
+          </a>
+        )}
+      </li>
+    ))
+  }
+</ul>

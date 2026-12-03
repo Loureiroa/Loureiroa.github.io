@@ -1,0 +1,30 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo.png';
+import { person } from '../content/shared';
+import type { Locale } from '../content/types';
+
+interface Props {
+  locale: Locale;
+}
+
+// The locale prop keeps the footer API consistent with the header.
+const { locale: _locale } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-cream/10">
+  <div class="container-page flex items-center justify-between gap-4 py-8">
+    <p class="flex items-center gap-3 text-sm font-semibold tracking-tight text-cream/80">
+      <Image src={logo} alt="" width={24} height={24} densities={[1, 2]} class="size-6 rounded-full" />
+      {person.name}
+    </p>
+    <p class="font-mono text-xs text-cream/60">
+      © <span data-year>{year}</span>
+    </p>
+  </div>
+</footer>
+
+<script is:inline>
+  document.querySelectorAll('[data-year]').forEach((el) => (el.textContent = String(new Date().getFullYear())));
+</script>

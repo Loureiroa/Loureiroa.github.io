@@ -1,0 +1,72 @@
+---
+import { getImage } from 'astro:assets';
+import logo from '../assets/brand/logo.png';
+import { person } from '../content/shared';
+import type { Locale } from '../content/types';
+import { getContent, localeUrl, locales, otherLocale, withBase } from '../lib/i18n';
+import { profileLinks } from '../lib/links';
+import { OG_HEIGHT, OG_WIDTH } from '../lib/og-size';
+import { colors } from '../lib/tokens';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getContent(locale);
+const site = Astro.site;
+const canonical = localeUrl(locale, site);
+const absolute = (path: string) => new URL(withBase(path), site).href;
+const ogImage = absolute(`/og/${locale}.png`);
+const portrait = await getImage({ src: logo, width: 512, format: 'png' });
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: person.name,
+  url: canonical,
+  image: new URL(portrait.src, site).href,
+  email: `mailto:${person.email}`,
+  jobTitle: t.person.jobTitle,
+  description: t.meta.description,
+  sameAs: profileLinks()
+    .filter((profile) => !profile.placeholder)
+    .map((profile) => profile.href),
+  alumniOf: { '@type': 'CollegeOrUniversity', name: person.university },
+  worksFor: { '@type': 'Organization', name: person.company },
+  knowsAbout: t.stack.groups.filter((group) => !group.learning).flatMap((group) => group.items.map((item) => item.name)),
+};
+---
+
+<title>{t.meta.title}</title>
+<meta name="description" content={t.meta.description} />
+<meta name="author" content={person.name} />
+<meta name="theme-color" content={colors.ink} />
+<link rel="canonical" href={canonical} />
+{locales.map((l) => <link rel="alternate" hreflang={getContent(l).htmlLang} href={localeUrl(l, site)} />)}
+<link rel="alternate" hreflang="x-default" href={localeUrl('en', site)} />
+<link rel="sitemap" href={withBase('/sitemap-index.xml')} />
+
+<link rel="icon" href={withBase('/favicon.ico')} sizes="48x48" />
+<link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+<link rel="manifest" href={withBase('/site.webmanifest')} />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={person.name} />
+<meta property="og:title" content={t.meta.title} />
+<meta property="og:description" content={t.meta.description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:locale" content={t.ogLocale} />
+<meta property="og:locale:alternate" content={getContent(otherLocale(locale)).ogLocale} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content={String(OG_WIDTH)} />
+<meta property="og:image:height" content={String(OG_HEIGHT)} />
+<meta property="og:image:alt" content={t.meta.ogImageAlt} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={t.meta.title} />
+<meta name="twitter:description" content={t.meta.description} />
+<meta name="twitter:image" content={ogImage} />
+<meta name="twitter:image:alt" content={t.meta.ogImageAlt} />
+
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

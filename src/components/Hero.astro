@@ -1,0 +1,92 @@
+---
+import { Image } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+import logo from '../assets/brand/logo.png';
+import { cvFiles, person } from '../content/shared';
+import type { Locale } from '../content/types';
+import { getContent, withBase } from '../lib/i18n';
+import { mailto } from '../lib/links';
+import SocialIcons from './SocialIcons.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getContent(locale);
+const { about } = t.sections;
+// Both CVs are offered in both language versions.
+const cvLinks = [
+  { href: withBase(cvFiles.pt), label: t.hero.cvPtButton, lang: 'pt-BR' },
+  { href: withBase(cvFiles.en), label: t.hero.cvEnButton, lang: 'en-GB' },
+];
+---
+
+<section
+  id={about.id}
+  data-section="about"
+  aria-labelledby="about-title"
+  class="container-page flex min-h-[85svh] items-center pt-28 pb-20"
+>
+  <div class="grid w-full items-center gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
+    <div class="order-2 lg:order-1">
+      <p class="kicker" aria-hidden="true">{about.kicker}</p>
+      <h1 id="about-title" class="mt-4 text-5xl font-semibold tracking-tight sm:text-6xl lg:text-7xl">
+        {person.name}
+      </h1>
+      <p class="mt-4 font-mono text-lg text-accent">{t.person.jobTitle}</p>
+
+      <p class="mt-6 max-w-xl leading-relaxed text-cream/75 sm:text-lg">{t.hero.bio}</p>
+
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href={mailto(t.hero.emailSubject)} class="btn btn-primary">
+          <Icon name="tabler:mail" class="size-5" aria-hidden="true" />
+          {t.hero.emailButton}
+        </a>
+        {
+          cvLinks.map(({ href, label, lang }) => (
+            <a
+              href={href}
+              hreflang={lang}
+              type="application/pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary"
+            >
+              <Icon name="tabler:file-text" class="size-5" aria-hidden="true" />
+              {label}
+              <span class="sr-only">{` (${t.ui.pdf}, ${t.ui.externalLink})`}</span>
+            </a>
+          ))
+        }
+      </div>
+
+      <div class="mt-6">
+        <SocialIcons locale={locale} />
+      </div>
+
+      <p class="mt-6 flex max-w-xl items-start gap-3 font-mono text-sm leading-relaxed text-cream/65">
+        <span aria-hidden="true" class="mt-[0.45rem] size-2 shrink-0 rounded-full bg-accent"></span>
+        <span><span class="text-cream">{t.hero.status.label}:</span> {t.hero.status.text}</span>
+      </p>
+    </div>
+
+    <!-- Brand mark: the duck inside a thin ring, echoing the logo's circular outline. -->
+    <div class="relative order-1 justify-self-start p-3 lg:order-2 lg:justify-self-end">
+      <span aria-hidden="true" class="absolute inset-0 rounded-full border border-cream/15"></span>
+      <span
+        aria-hidden="true"
+        class="absolute top-[14.6%] right-[14.6%] size-2.5 translate-x-1/2 -translate-y-1/2 rounded-full bg-accent"
+      ></span>
+      <Image
+        src={logo}
+        alt=""
+        widths={[144, 176, 288, 320, 352, 576, 640]}
+        sizes="(min-width: 80rem) 320px, (min-width: 64rem) 288px, (min-width: 40rem) 176px, 144px"
+        loading="eager"
+        fetchpriority="high"
+        class="size-36 rounded-full sm:size-44 lg:size-72 xl:size-80"
+      />
+    </div>
+  </div>
+</section>

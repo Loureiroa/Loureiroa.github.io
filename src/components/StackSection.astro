@@ -1,0 +1,46 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { Locale } from '../content/types';
+import { getContent } from '../lib/i18n';
+import Section from './Section.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { groups } = getContent(locale).stack;
+---
+
+<Section locale={locale} sectionKey="stack">
+  <div class="mt-12 divide-y divide-cream/10 border-y border-cream/10">
+    {
+      groups.map((group) => (
+        <div data-reveal class="grid gap-4 py-6 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-8">
+          <h3 class="font-mono text-sm text-cream/70 md:pt-2">{group.title}</h3>
+          <ul class="flex flex-wrap gap-2">
+            {group.items.map((item) => (
+              <li
+                class:list={[
+                  'inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm',
+                  group.learning
+                    ? 'border-dashed border-cream/20 text-cream/65'
+                    : 'border-cream/10 bg-ink-raised text-cream/90',
+                ]}
+              >
+                {item.icon && (
+                  <Icon
+                    name={item.icon}
+                    class:list={['size-4 shrink-0', group.learning ? 'text-cream/50' : 'text-accent']}
+                    aria-hidden="true"
+                  />
+                )}
+                {item.name}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</Section>

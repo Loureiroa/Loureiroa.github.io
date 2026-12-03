@@ -1,0 +1,21 @@
+---
+import type { Locale } from '../content/types';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactSection from './ContactSection.astro';
+import Hero from './Hero.astro';
+import ProjectsSection from './ProjectsSection.astro';
+import StackSection from './StackSection.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<BaseLayout locale={locale}>
+  <Hero locale={locale} />
+  <StackSection locale={locale} />
+  <ProjectsSection locale={locale} />
+  <ContactSection locale={locale} />
+</BaseLayout>

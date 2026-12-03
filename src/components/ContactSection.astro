@@ -1,0 +1,74 @@
+---
+import { Icon } from 'astro-icon/components';
+import { person } from '../content/shared';
+import type { Locale } from '../content/types';
+import { getContent } from '../lib/i18n';
+import { mailto, profileLinks } from '../lib/links';
+import Section from './Section.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getContent(locale);
+const email = mailto(t.hero.emailSubject);
+const profiles = profileLinks();
+const rowClass =
+  'group flex min-h-16 items-center gap-4 py-3 transition-colors hover:text-accent focus-visible:text-accent';
+---
+
+<Section locale={locale} sectionKey="contact">
+  <div class="mt-8 grid gap-12 md:grid-cols-2 md:gap-16">
+    <div data-reveal>
+      <p class="max-w-md text-lg leading-relaxed text-cream/80">{t.contact.text}</p>
+      <a href={email} class="btn btn-primary mt-8">
+        <Icon name="tabler:mail" class="size-5" aria-hidden="true" />
+        {t.contact.emailButton}
+      </a>
+    </div>
+
+    <ul data-reveal style="--reveal-delay: 90ms" class="divide-y divide-cream/10 border-y border-cream/10">
+      <li>
+        <a href={email} class={rowClass}>
+          <Icon name="tabler:mail" class="size-5 shrink-0 text-cream/70 group-hover:text-accent" aria-hidden="true" />
+          <span class="flex min-w-0 flex-col">
+            <span class="font-medium">{t.ui.emailLabel}</span>
+            <span class="font-mono text-xs break-all text-cream/60">{person.email}</span>
+          </span>
+        </a>
+      </li>
+      {
+        profiles.map(({ name, icon, href, handle, placeholder }) => (
+          <li>
+            {placeholder ? (
+              <span class="flex min-h-16 items-center gap-4 py-3">
+                <Icon name={icon} class="size-5 shrink-0 text-cream/70" aria-hidden="true" />
+                <span class="flex min-w-0 flex-col">
+                  <span class="font-medium">{name}</span>
+                  <span class="placeholder text-accent">{handle}</span>
+                </span>
+              </span>
+            ) : (
+              <a href={href} target="_blank" rel="noopener noreferrer" class={rowClass}>
+                <Icon name={icon} class="size-5 shrink-0 text-cream/70 group-hover:text-accent" aria-hidden="true" />
+                <span class="flex min-w-0 flex-col">
+                  <span class="font-medium">
+                    {name}
+                    <span class="sr-only"> ({t.ui.externalLink})</span>
+                  </span>
+                  <span class="font-mono text-xs break-all text-cream/60">{handle}</span>
+                </span>
+                <Icon
+                  name="tabler:arrow-up-right"
+                  class="ml-auto size-4 shrink-0 text-cream/40 group-hover:text-accent"
+                  aria-hidden="true"
+                />
+              </a>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Section>
