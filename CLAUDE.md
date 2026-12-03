@@ -22,6 +22,8 @@ Portfólio de página única para recrutadores, empresas e clientes, no Brasil e
 - Os PDFs dos currículos entram como estão (com telefone).
 - Cabeçalho sem logo: só o nome, encostado no canto esquerdo (barra de largura total). A logo aparece grande no Sobre, ao lado do nome, e pequena no rodapé e no favicon.
 - Redes: só LinkedIn e GitHub. Sem Instagram.
+- Cidadão da UE (Portugal), confirmado pelo Arthur: aparece no Sobre, junto com Rio de Janeiro. Os currículos ainda não dizem isso.
+- Streamlit fica em "Em estudo" (confirmado pelo Arthur). Continua fora do TCC.
 - Repositório do TCC é privado: o card mostra "Repositório privado" em vez de link. crypto-data-lake e Weather_ETL linkam para o GitHub.
 - Projetos de análise de dados (Maven Showcase) ficam num bloco compacto abaixo dos cards de projetos, com link para cada projeto e para o perfil. Títulos e descrições saem do que está publicado no Maven.
 

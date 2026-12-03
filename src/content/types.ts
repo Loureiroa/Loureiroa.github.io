@@ -109,6 +109,8 @@ export interface SiteContent {
       label: string;
       text: string;
     };
+    /** City and citizenship, shown under the status line. */
+    location: string;
     emailButton: string;
     emailSubject: string;
     cvPtButton: string;
